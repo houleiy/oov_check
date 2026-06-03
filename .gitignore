@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environments and secrets
+.env
+.env.*
+
+# Local vector caches
+.*_vocab_cache/
+
+# Downloaded model artifacts are too large for GitHub.
+models/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
