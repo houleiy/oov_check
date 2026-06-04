@@ -19,6 +19,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vocab-level", default="junior", help="junior/high/cet4 or 1/2/3")
     parser.add_argument("--top-n", type=int, default=5)
     parser.add_argument("--max-rounds", type=int, default=3)
+    parser.add_argument(
+        "--oov-ratio-threshold",
+        type=float,
+        default=0.05,
+        help="Treat text as compliant when remaining OOV words / original word count is at or below this ratio.",
+    )
     parser.add_argument("--oov-detector-mode", choices=("api", "local"), default="api")
     parser.add_argument("--rebuild-index", action="store_true", help="Rebuild embeddings and FAISS index.")
     parser.add_argument("--model-name", default="gpt-5.2")
@@ -66,6 +72,7 @@ def main() -> None:
     print(f"Loaded allowed words: {len(vocab_index)}")
     print(f"Vocabulary level: {vocab_level}")
     print(f"Retrieval top_n: {top_n}")
+    print(f"OOV ratio threshold: {args.oov_ratio_threshold:.2%}")
     print(f"Rebuild index: {args.rebuild_index}")
     print(f"LLM model: {args.model_name}")
     provided_oov_words = _parse_oov_words(args.oov_words)
@@ -91,6 +98,7 @@ def main() -> None:
         embedding_provider=embedding_provider,
         llm_rewriter=llm_rewriter,
         max_rounds=args.max_rounds,
+        oov_ratio_threshold=args.oov_ratio_threshold,
         top_n=top_n,
         vector_store=vector_store,
         vocab_level=vocab_level,

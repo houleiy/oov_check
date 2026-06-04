@@ -5,13 +5,20 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 python example_run.py \
-  --vocab-level high \
-  --top-n 5 \
+  --vocab-level junior \
+  --top-n 20 \
   --max-rounds 3 \
+  --oov-ratio-threshold 0.05 \
   --oov-detector-mode api \
   --model-name gpt-5.2 \
   --log-level info \
   --bus-key sPoMDqvUMHdZDyjbrjDuFgve \
-  --oov-words roam aligns firsthand\
-  --text "I have long been fascinated by Australia's unique natural beauty and diverse ecosystems, where golden beaches stretch endlessly and kangaroos roam freely in the wild. The country's reputation for environmental conservation and sustainable way of life deeply aligns with my personal values, inspiring me to experience it firsthand and broaden my global perspective." \
+  --oov-words heartfelt self sealed \
+  --text "During the coming-of-age ceremony, each student wrote a heartfelt letter to their future self, expressing hopes and dreams, and these letters were carefully sealed and stored in the school library, to be opened again in five years." \
   --task-prompt ""
+
+
+
+
+
+
