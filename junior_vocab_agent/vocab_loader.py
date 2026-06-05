@@ -23,11 +23,13 @@ _JUNIOR_FILES = (
     "data/初中/MiddleSchoolVocabulary_1600.txt",
     "data/初中/JuniorHighSchoolVocabulary.txt",
     "data/初中/初中新课标1600词词表_拆分去重版.txt",
+    "data/初中/初中教材词汇汇总去重.txt",
 )
 _HIGH_FILES = (
     "data/高中/MiddleSchoolVocabulary_3000.txt",
     "data/高中/MiddleSchoolVocabulary_4000.txt",
     "data/高中/MiddleSchoolVocabularySupplement.txt",
+    "data/高中/高中教材词汇汇总_去重.txt",
 )
 _CET4_FILES = (
     "data/大学四级/四级完整词汇去重版.txt",

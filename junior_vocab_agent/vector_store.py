@@ -24,7 +24,7 @@ class AllowedVocabVectorStore:
     faiss_index: Any
 
     def search(self, query: str, embedding_provider: EmbeddingProvider, top_n: int = 8) -> list[Candidate]:
-        query_vector = np.asarray(embedding_provider.embed(query), dtype="float32").reshape(1, -1)
+        query_vector = np.asarray(embedding_provider.embed_query(query), dtype="float32").reshape(1, -1)
         query_vector = _normalize_vectors(query_vector)
         limit = min(top_n, len(self.entries))
 
@@ -66,7 +66,12 @@ def build_vocab_vector_store(
     faiss_index = _build_faiss_index(vectors)
 
     _save_entries(store_path / ENTRIES_FILENAME, entries)
-    _save_metadata(store_path / METADATA_FILENAME, len(entries), vectors.shape[1] if len(vectors) else 0)
+    _save_metadata(
+        store_path / METADATA_FILENAME,
+        len(entries),
+        vectors.shape[1] if len(vectors) else 0,
+        embedding_provider.vector_store_metadata(),
+    )
     faiss = _import_faiss()
     faiss.write_index(faiss_index, str(store_path / FAISS_FILENAME))
 
@@ -95,10 +100,19 @@ def load_or_build_vocab_vector_store(
     batch_size: int = 128,
 ) -> AllowedVocabVectorStore:
     store_path = Path(store_dir)
-    expected_files = [store_path / ENTRIES_FILENAME, store_path / FAISS_FILENAME]
+    expected_files = [store_path / ENTRIES_FILENAME, store_path / FAISS_FILENAME, store_path / METADATA_FILENAME]
     if not rebuild and all(path.exists() for path in expected_files):
-        logger.info("Using existing vector store dir=%s", store_path)
-        return load_vocab_vector_store(store_path)
+        metadata = _load_metadata(store_path / METADATA_FILENAME)
+        expected_metadata = _expected_metadata(embedding_provider)
+        if _metadata_matches(metadata, expected_metadata):
+            logger.info("Using existing vector store dir=%s", store_path)
+            return load_vocab_vector_store(store_path)
+        logger.info(
+            "Vector store metadata mismatch; rebuilding dir=%s metadata=%s expected=%s",
+            store_path,
+            metadata,
+            expected_metadata,
+        )
     logger.info("Vector store rebuild=%s missing_or_rebuild dir=%s", rebuild, store_path)
     return build_vocab_vector_store(vocab_index, embedding_provider, store_path, batch_size=batch_size)
 
@@ -108,7 +122,7 @@ def _embed_in_batches(words: list[str], embedding_provider: EmbeddingProvider, b
     for start in range(0, len(words), batch_size):
         batch = words[start : start + batch_size]
         logger.debug("Embedding vocab batch start=%d size=%d", start, len(batch))
-        vectors.extend(embedding_provider.embed_many(batch))
+        vectors.extend(embedding_provider.embed_documents(batch))
     if not vectors:
         return np.zeros((0, 0), dtype="float32")
     return np.asarray(vectors, dtype="float32")
@@ -150,6 +164,30 @@ def _load_entries(path: Path) -> list[VocabEntry]:
     return [VocabEntry(**item) for item in payload]
 
 
-def _save_metadata(path: Path, count: int, dimension: int) -> None:
-    payload = {"count": count, "dimension": dimension, "similarity": "cosine_via_normalized_inner_product"}
+def _save_metadata(path: Path, count: int, dimension: int, provider_metadata: dict[str, object]) -> None:
+    payload = {
+        "count": count,
+        "dimension": dimension,
+        "similarity": "cosine_via_normalized_inner_product",
+        **provider_metadata,
+    }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _load_metadata(path: Path) -> dict[str, object]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _expected_metadata(embedding_provider: EmbeddingProvider) -> dict[str, object]:
+    metadata = embedding_provider.vector_store_metadata()
+    return {
+        "model_name": metadata.get("model_name"),
+        "encode_mode": metadata.get("encode_mode"),
+        "task": metadata.get("task"),
+        "document_prompt_name": metadata.get("document_prompt_name"),
+        "truncate_dim": metadata.get("truncate_dim"),
+    }
+
+
+def _metadata_matches(metadata: dict[str, object], expected_metadata: dict[str, object]) -> bool:
+    return all(metadata.get(key) == value for key, value in expected_metadata.items())

@@ -5,6 +5,7 @@ from .llm_gateway import OpenAIChatRewriter
 from .oov_detector import detect_oov_words
 from .optimizer import optimize_to_junior_vocab
 from .retriever import EmbeddingProvider, SentenceTransformerEmbeddingProvider, retrieve_allowed_candidates
+from .text_normalizer import normalize_input_text
 from .types import Candidate, OOVHit, OptimizeResult, OptimizeRound, VocabEntry, VocabIndex
 from .vector_store import (
     AllowedVocabVectorStore,
@@ -35,6 +36,7 @@ __all__ = [
     "load_vocab_by_level",
     "load_or_build_vocab_vector_store",
     "load_vocab_vector_store",
+    "normalize_input_text",
     "normalize_vocab_level",
     "optimize_to_junior_vocab",
     "retrieve_allowed_candidates",

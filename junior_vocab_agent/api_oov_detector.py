@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 import json
 import re
 from dataclasses import dataclass
@@ -154,3 +155,8 @@ def _dedupe(values: list[str]) -> list[str]:
             seen.add(key)
             result.append(value)
     return result
+
+
+
+if __name__ == "__main__":
+    detect_oov_words_via_api("I am deeply thankful to you for your courage and kindness during the COVID-19 outbreak, as you stayed in hospitals day and night to care for patients, often giving up time with your own families to protect strangers from COVID-19.")

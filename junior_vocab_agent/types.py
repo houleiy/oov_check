@@ -70,7 +70,7 @@ class OptimizeRound:
     candidates_by_word: Mapping[str, tuple[Candidate, ...]]
 
 
-LLMRewriter = Callable[[str, str, Sequence[OOVHit], Mapping[str, Sequence[Candidate]]], str]
+LLMRewriter = Callable[..., str]
 
 
 @dataclass(frozen=True)
